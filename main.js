@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, desktopCapturer, Tray, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, desktopCapturer, Tray, Menu, nativeImage } = require('electron');
+const path = require('path');
 
 let mainWindow;
 let screenshotInterval;
@@ -29,18 +30,35 @@ function createMainWindow() {
       mainWindow.hide();
       console.log('Application minimized to system tray. Monitoring continues in background.');
     }
-    return false;
   });
 }
 
 function createTray() {
-  tray = new Tray('icon.png');
+  // Create a simple icon using nativeImage instead of file
+  const iconPath = path.join(__dirname, 'icon.png');
+  let trayIcon;
+  
+  try {
+    trayIcon = nativeImage.createFromPath(iconPath);
+    if (trayIcon.isEmpty()) {
+      // Fallback: create a simple colored icon
+      trayIcon = nativeImage.createEmpty();
+    }
+  } catch (e) {
+    // Create empty icon as fallback
+    trayIcon = nativeImage.createEmpty();
+  }
+  
+  tray = new Tray(trayIcon);
   
   const contextMenu = Menu.buildFromTemplate([
     {
       label: 'Show App',
       click: () => {
-        mainWindow.show();
+        if (mainWindow) {
+          mainWindow.show();
+          mainWindow.focus();
+        }
       }
     },
     {
@@ -54,6 +72,9 @@ function createTray() {
       label: 'Quit',
       click: () => {
         app.isQuitting = true;
+        if (screenshotInterval) {
+          clearInterval(screenshotInterval);
+        }
         app.quit();
       }
     }
@@ -62,8 +83,12 @@ function createTray() {
   tray.setToolTip('HTS-Client - Running');
   tray.setContextMenu(contextMenu);
   
-  tray.on('click', () => {
-    mainWindow.show();
+  // Double-click to show window
+  tray.on('double-click', () => {
+    if (mainWindow) {
+      mainWindow.show();
+      mainWindow.focus();
+    }
   });
 }
 

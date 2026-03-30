@@ -1,12 +1,18 @@
 {
   "name": "hts-client",
   "version": "1.0.0",
+  "description": "HTS Client - Screenshot monitoring application",
+  "author": "HTS Team",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "package": "electron-packager . HTS-Client --platform=win32 --arch=x64 --out=build --overwrite --prune=true --ignore=\"node_modules/(electron-packager|electron)\" --ignore=\"\\.git\" --ignore=\"build\" --ignore=\"installer\" --ignore=\"dist\""
   },
   "dependencies": {
-    "electron": "^28.0.0",
     "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-packager": "^17.1.2"
   }
 }
