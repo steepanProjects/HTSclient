@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>HTS-Client</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #1e1e1e;
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .header {
+      background: #2d2d2d;
+      padding: 15px 20px;
+      border-bottom: 2px solid #007acc;
+    }
+    .header h1 {
+      font-size: 20px;
+      color: #007acc;
+    }
+    .config-section {
+      background: #252526;
+      padding: 20px;
+      border-bottom: 1px solid #3e3e42;
+    }
+    .config-section.hidden {
+      display: none;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #ccc;
+      font-size: 14px;
+    }
+    input {
+      width: 100%;
+      padding: 8px 12px;
+      background: #3c3c3c;
+      border: 1px solid #555;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 14px;
+    }
+    input:focus {
+      outline: none;
+      border-color: #007acc;
+    }
+    button {
+      background: #007acc;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    button:hover {
+      background: #005a9e;
+    }
+    .status-section {
+      flex: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #1e1e1e;
+    }
+    .status-section.visible {
+      display: flex;
+    }
+    .status-container {
+      text-align: center;
+    }
+    .status-info {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+    }
+    .status-item {
+      color: #ccc;
+      font-size: 16px;
+    }
+    .status-item span {
+      color: #4ec9b0;
+      font-weight: 600;
+    }
+    .status-indicator {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+    .status-text {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 30px;
+    }
+    .status-text.active {
+      color: #4ec9b0;
+    }
+    .status-text.disconnected {
+      color: #f48771;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📸 HTS-Client</h1>
+  </div>
+
+  <div class="config-section" id="configSection">
+    <form id="configForm">
+      <div class="form-group">
+        <label>User ID:</label>
+        <input type="text" id="userId" required>
+      </div>
+      <div class="form-group">
+        <label>Team ID:</label>
+        <input type="text" id="teamId" required>
+      </div>
+      <button type="submit">Start Monitoring</button>
+    </form>
+  </div>
+
+  <div class="status-section" id="statusSection">
+    <div class="status-container">
+      <div class="status-indicator">●</div>
+      <div class="status-text active" id="statusText">Active</div>
+      <div class="status-info">
+        <div class="status-item">User: <span id="displayUserId">-</span></div>
+        <div class="status-item">Team: <span id="displayTeamId">-</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    const configSection = document.getElementById('configSection');
+    const statusSection = document.getElementById('statusSection');
+    const statusText = document.getElementById('statusText');
+
+    document.getElementById('configForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const config = {
+        userId: document.getElementById('userId').value,
+        teamId: document.getElementById('teamId').value
+      };
+
+      ipcRenderer.send('save-config', config);
+    });
+
+    ipcRenderer.on('config-saved', (event, config) => {
+      configSection.classList.add('hidden');
+      statusSection.classList.add('visible');
+      
+      document.getElementById('displayUserId').textContent = config.userId;
+      document.getElementById('displayTeamId').textContent = config.teamId;
+    });
+
+    ipcRenderer.on('status-update', (event, data) => {
+      statusText.textContent = data.status;
+      statusText.className = `status-text ${data.status.toLowerCase()}`;
+    });
+  </script>
+</body>
+</html>
