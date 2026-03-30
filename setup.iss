@@ -6,11 +6,10 @@ DefaultDirName={autopf}\HTS-Client
 DefaultGroupName=HTS-Client
 OutputDir=installer
 OutputBaseFilename=HTS-Client-Setup
-Compression=lzma2
+Compression=lzma
 SolidCompression=yes
 ArchitecturesInstallIn64BitMode=x64
 PrivilegesRequired=admin
-SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\HTS-Client.exe
 
 [Languages]

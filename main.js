@@ -1,10 +1,11 @@
 const { app, BrowserWindow, ipcMain, desktopCapturer, Tray, Menu, nativeImage } = require('electron');
 const path = require('path');
+const axios = require('axios');
 
 let mainWindow;
 let screenshotInterval;
 let tray = null;
-const BACKEND_URL = 'https://webhook.site/39ba5deb-bfeb-47f7-8f77-6832195587b3'; // Change this to your backend URL
+const BACKEND_URL = 'https://ht-sdashboard.vercel.app/api/ingest'; // Change this to your backend URL
 
 let config = {
   userId: '',
@@ -97,46 +98,56 @@ function startScreenshotService() {
     clearInterval(screenshotInterval);
   }
 
+  // Take first screenshot immediately
+  takeScreenshot();
+
+  // Then take screenshots every 30 seconds
   screenshotInterval = setInterval(async () => {
-    try {
-      const sources = await desktopCapturer.getSources({
-        types: ['screen'],
-        thumbnailSize: { width: 1920, height: 1080 }
-      });
+    await takeScreenshot();
+  }, 30000); // 30 seconds
+}
 
-      if (sources.length > 0) {
-        const screenshot = sources[0].thumbnail.toDataURL();
-        const base64Image = screenshot.split(',')[1];
-        
-        config.count++;
-        const timestamp = new Date().toISOString();
+async function takeScreenshot() {
+  try {
+    const sources = await desktopCapturer.getSources({
+      types: ['screen'],
+      thumbnailSize: { width: 1920, height: 1080 }
+    });
 
-        const payload = {
-          userID: config.userId,
-          teamID: config.teamId,
-          Image: base64Image,
-          count: config.count,
-          timestamp: timestamp
-        };
+    if (sources.length > 0) {
+      const screenshot = sources[0].thumbnail.toDataURL();
+      const base64Image = screenshot.split(',')[1];
+      
+      config.count++;
+      const timestamp = new Date().toISOString();
 
-        // Send to backend
-        const axios = require('axios');
-        await axios.post(BACKEND_URL, payload);
-        
-        console.log(`Screenshot ${config.count} sent successfully at ${timestamp}`);
-        
-        if (mainWindow) {
-          mainWindow.webContents.send('status-update', { status: 'Active' });
-        }
-      }
-    } catch (error) {
-      console.error('Screenshot error:', error);
+      const payload = {
+        userId: config.userId,
+        teamId: config.teamId,
+        timestamp: timestamp,
+        image: base64Image,
+        countCycle: config.count
+      };
+
+      // Send to backend
+      await axios.post(BACKEND_URL, payload);
+      
+      console.log(`Screenshot ${config.count} sent successfully at ${timestamp}`);
       
       if (mainWindow) {
-        mainWindow.webContents.send('status-update', { status: 'Disconnected' });
+        mainWindow.webContents.send('status-update', { status: 'Active' });
       }
     }
-  }, 60000); // 1 minute
+  } catch (error) {
+    const errorMsg = error.response 
+      ? `HTTP ${error.response.status}: ${JSON.stringify(error.response.data)}`
+      : error.message;
+    console.error('Screenshot error:', errorMsg);
+    
+    if (mainWindow) {
+      mainWindow.webContents.send('status-update', { status: 'Disconnected' });
+    }
+  }
 }
 
 ipcMain.on('save-config', (event, data) => {

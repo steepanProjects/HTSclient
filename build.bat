@@ -1,5 +1,5 @@
 @echo off
-echo Building HTS-Client...
+echo Building HTS-Client Installer...
 echo.
 
 echo Step 1: Installing dependencies...
@@ -21,18 +21,25 @@ if %errorlevel% neq 0 (
 
 echo.
 echo Step 3: Creating installer with Inno Setup...
-echo Make sure Inno Setup is installed and in your PATH
-echo If not installed, download from: https://jrsoftware.org/isdl.php
-echo.
+
+if not exist "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" (
+    echo ERROR: Inno Setup not found!
+    echo Please install Inno Setup from: https://jrsoftware.org/isdl.php
+    pause
+    exit /b 1
+)
 
 "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" setup.iss
 if %errorlevel% neq 0 (
-    echo Failed to create installer. Make sure Inno Setup is installed.
-    echo Download from: https://jrsoftware.org/isdl.php
+    echo Failed to create installer
     pause
     exit /b %errorlevel%
 )
 
 echo.
-echo Build complete! Installer is in the 'installer' folder.
+echo ========================================
+echo BUILD COMPLETE!
+echo ========================================
+echo Installer created: installer\HTS-Client-Setup.exe
+echo.
 pause

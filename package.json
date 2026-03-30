@@ -6,7 +6,8 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "package": "electron-packager . HTS-Client --platform=win32 --arch=x64 --out=build --overwrite --prune=true --ignore=\"node_modules/(electron-packager|electron)\" --ignore=\"\\.git\" --ignore=\"build\" --ignore=\"installer\" --ignore=\"dist\""
+    "package": "electron-packager . HTS-Client --platform=win32 --arch=x64 --out=build --overwrite --asar=false --ignore=\"^\\.git$\" --ignore=\"^build$\" --ignore=\"^installer$\" --ignore=\"^dist$\"",
+    "build": "npm run package && \"C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe\" setup.iss"
   },
   "dependencies": {
     "axios": "^1.6.0"
